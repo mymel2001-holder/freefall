@@ -20,6 +20,7 @@
   },
   "build": {
     "appId": "app.freefall.desktop",
+    "afterPack": "scripts/adhoc-sign.js",
     "productName": "Freefall",
     "directories": {
       "output": "dist",

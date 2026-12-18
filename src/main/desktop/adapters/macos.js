@@ -19,9 +19,14 @@ class MacAdapter extends EventEmitter {
 
   async available() {
     if (!fs.existsSync(this.helperPath)) return { ok: false, reason: 'The input helper is not built. Run: npm run build:native' };
-    const state = await this.state();
+    let state = await this.state();
+    // A helper started before the permission was granted may not see it; ask a new one.
+    if (!state.accessibility && !this.helper.pending.size) {
+      this.helper.kill();
+      state = await this.state();
+    }
     if (!state.accessibility) {
-      return { ok: false, reason: `Input control permission is missing. Enable Freefall in System Settings → Privacy & Security → ${accessibilityPaneName()}.` };
+      return { ok: false, reason: `Input control permission is missing. Enable Freefall in System Settings → Privacy & Security → ${accessibilityPaneName()}. If it is already on, remove it with the − button, add it again and restart Freefall.` };
     }
     return { ok: true };
   }

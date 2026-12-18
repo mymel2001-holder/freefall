@@ -167,3 +167,11 @@ test('opening a missing settings list falls back to Privacy & Security', async (
   await new PermissionManager({ electron: { shell: { openExternal } }, platform: 'darwin' }).openSettings('accessibility');
   assert.equal(opened[1], 'x-apple.systempreferences:com.apple.preference.security');
 });
+
+test('a permission granted after the helper started is picked up', { skip: process.platform !== 'darwin' }, async () => {
+  const { MacAdapter } = require('../../main/desktop/adapters/macos');
+  const adapter = new MacAdapter({ helperPath: __filename });
+  let restarted = false;
+  adapter.helper = { pending: new Map(), kill: () => { restarted = true; }, request: async () => ({ accessibility: restarted }) };
+  assert.deepEqual(await adapter.available(), { ok: true });
+});

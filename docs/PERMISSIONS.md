@@ -11,6 +11,8 @@
 
 When running with `npm start`, macOS may attribute these to the terminal or app that launched Freefall, not to "Freefall". Restart after granting.
 
+**Switched on but still reported missing?** macOS ties the permission to the app's code signature. Builds without a signing certificate get a new signature every time, so an older entry stays switched on but no longer applies. Select Freefall in the list, remove it with **−**, add the current app again and restart it.
+
 ## Windows
 
 Allow microphone access for desktop apps. Input cannot reach programs running as administrator or the secure desktop.
