@@ -66,7 +66,7 @@ Build each platform on that platform. whisper.cpp and models are not bundled. Fo
 
 | Problem | Try |
 | --- | --- |
-| "Accessibility permission is missing" | See [PERMISSIONS.md](PERMISSIONS.md), then restart the app. |
+| "Input control permission is missing" | See [PERMISSIONS.md](PERMISSIONS.md), then restart the app. |
 | Screenshots are blank or show only the wallpaper | Grant Screen Recording and restart. |
 | "whisper.cpp was not found" | Set the full path in Settings. |
 | "does not accept images" | Choose a vision-capable model. |

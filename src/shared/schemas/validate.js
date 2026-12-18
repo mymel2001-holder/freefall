@@ -21,6 +21,7 @@ function validate(schema, value, path = 'input') {
   if (schema.minLength !== undefined && value.length < schema.minLength) errors.push(`${path} is too short`);
   if (schema.maxLength !== undefined && value.length > schema.maxLength) errors.push(`${path} is too long`);
   if (type === 'array') {
+    if (schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${path} needs at least ${schema.minItems} items`);
     if (schema.maxItems !== undefined && value.length > schema.maxItems) errors.push(`${path} has too many items`);
     value.forEach((item, i) => errors.push(...validate(schema.items, item, `${path}[${i}]`)));
   }

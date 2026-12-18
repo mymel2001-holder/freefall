@@ -56,6 +56,18 @@ test('full application workflow', { timeout: 120000 }, async (t) => {
       if (!toolResults) return reply(res, '', [toolCall('circle_highlight', { display_id: display, x: 300, y: 200, radius: 60, label: 'Here it is' })]);
       return reply(res, '', [toolCall('finish_task', { summary: 'I **circled** it.', verified: true })]);
     }
+    if (instruction === 'mark the things') {
+      const after = messages.slice(messages.findLastIndex((m) => m.content === instruction));
+      const drawn = after.filter((m) => m.role === 'tool').length;
+      const display = /display_id \\?"(\d+)/.exec(JSON.stringify(messages))[1];
+      const shapes = [
+        ['line', [[40, 40], [240, 40]]], ['arrow', [[40, 90], [240, 140]]], ['curve', [[40, 200], [110, 150], [180, 230], [260, 180]]],
+        ['rectangle', [[300, 40], [420, 160]]], ['ellipse', [[450, 40], [620, 140]]], ['polygon', [[340, 200], [420, 260], [380, 330], [300, 280]]]
+      ];
+      if (drawn === shapes.length) return reply(res, '', [toolCall('reply', { message: 'Marked them.' })]);
+      const [shape, points] = shapes[drawn];
+      return reply(res, '', [toolCall('draw_mark', { display_id: display, shape, points: points.map(([x, y]) => ({ x, y })), label: shape, duration_ms: 20000 }, `mark_${drawn}`)]);
+    }
     return reply(res, `You said: ${instruction}`);
   });
   t.after(server.close);
@@ -145,6 +157,14 @@ test('full application workflow', { timeout: 120000 }, async (t) => {
   await page.click('#activity-button');
   assert.match(await page.textContent('#activity-list'), /Highlight Here it is/);
   await snap(page, '05-task-and-activity');
+
+  // Every shape renders in the real overlay, driven through the agent.
+  await page.fill('#draft', 'mark the things');
+  await page.press('#draft', 'Enter');
+  await page.waitForSelector('.message.assistant:has-text("Marked them.")');
+  for (const selector of ['rect.ring', 'ellipse.ring', 'path.ring']) await overlay.waitForSelector(selector, { state: 'attached' });
+  assert.equal(await overlay.locator('.mark.shape').count(), 6);
+  await snap(overlay, '07-shapes');
 
   // Endpoint failure is explained, not swallowed.
   await page.click('#desktop-button');

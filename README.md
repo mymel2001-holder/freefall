@@ -31,7 +31,7 @@ Then, in **Settings**:
 
 1. **AI provider & endpoint**: base URL, API key, then **Chat & vision models**. Press **Test connection**.
 2. For voice: **Whisper model & microphone** → **Download** a model, then switch the input mode to **Voice**.
-3. For desktop control: press **Start desktop control**, allow it, and grant Screen Recording and Accessibility.
+3. For desktop control: press **Start desktop control**, allow it, and grant Screen Recording and Device Control and Data Access (called Accessibility before macOS 27).
 
 Full instructions are in [docs/SETUP.md](docs/SETUP.md) and [docs/PERMISSIONS.md](docs/PERMISSIONS.md). The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -40,7 +40,7 @@ Full instructions are in [docs/SETUP.md](docs/SETUP.md) and [docs/PERMISSIONS.md
 - Floating, collapsible panel with light and dark themes
 - Text input, or hands-free voice input with local Whisper; the choice is remembered
 - Any OpenAI-compatible chat-completions endpoint (and Azure OpenAI), with images; tool calls can be native or text-based, so models without tool support work too
-- Tools: left, right and middle click, move, drag and drop, type, key press, scroll, circle highlight, screenshot, reply, ask, finish
+- Tools: left, right and middle click, move, drag and drop, type, key press, scroll, on-screen marks (circle, line, arrow, curve, rectangle, ellipse, polygon), screenshot, reply, ask, finish
 - Approval prompts for consequential actions; pause, resume, stop; global emergency shortcut
 - Click-through action overlays and an activity history
 - API key encrypted with the OS keychain; screenshots and recordings are not kept

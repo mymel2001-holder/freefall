@@ -358,6 +358,7 @@ function describe(call) {
     case 'press_key': return `Press ${[...(a.modifiers || []), a.key].join('+')} (${what})`;
     case 'scroll': return `Scroll ${a.direction} in ${what}`;
     case 'circle_highlight': return `Highlight ${what || 'an area'}`;
+    case 'draw_mark': return `Draw ${a.shape}${a.label ? `: ${a.label}` : ''}`;
     default: return call.name;
   }
 }

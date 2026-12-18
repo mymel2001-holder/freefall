@@ -58,6 +58,17 @@ const TOOLS = [
       radius: num('Radius in screenshot pixels', 4, 2000), label: str('Short label', 80),
       duration_ms: int('How long to show it', 500, 20000)
     }, ['display_id', 'x', 'y', 'radius']) },
+  { name: 'draw_mark', kind: 'visual', description: 'Draw a temporary line, arrow, curve, rectangle (or square), ellipse or polygon to show the user something. Does not click. Use circle_highlight for circles.',
+    parameters: obj({
+      display_id: displayId,
+      shape: { type: 'string', enum: ['line', 'arrow', 'curve', 'rectangle', 'ellipse', 'polygon'] },
+      points: {
+        type: 'array', minItems: 2, maxItems: 32, items: obj({ x: coordinate('X'), y: coordinate('Y') }, ['x', 'y']),
+        description: 'line, arrow, curve: points in order (an arrow points at the last one). rectangle, ellipse: two opposite corners of its box. polygon: 3 or more corners.'
+      },
+      label: str('Short label', 80),
+      duration_ms: int('How long to show it', 500, 20000)
+    }, ['display_id', 'shape', 'points']) },
   { name: 'take_screenshot', kind: 'observe', description: 'Get a fresh screenshot, e.g. if something is loading or unclear.',
     parameters: obj({ reason: str('Why', 200) }, []) },
   { name: 'reply', kind: 'conversation', description: 'Show a message (Markdown) to the user, such as progress or an explanation.',

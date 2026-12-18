@@ -3,8 +3,10 @@
 const MAC_PANES = {
   screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
   microphone: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone',
+  // The anchor kept its old name when macOS 27 renamed the list.
   accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'
 };
+const MAC_PRIVACY = 'x-apple.systempreferences:com.apple.preference.security';
 
 class PermissionManager {
   constructor({ electron, platform = process.platform, adapter }) {
@@ -42,7 +44,10 @@ class PermissionManager {
 
   /** Only fixed, known settings URLs are ever opened. */
   async openSettings(kind) {
-    if (this.platform === 'darwin' && Object.hasOwn(MAC_PANES, kind)) await this.electron.shell.openExternal(MAC_PANES[kind]);
+    if (this.platform === 'darwin' && Object.hasOwn(MAC_PANES, kind)) {
+      // If that list cannot be opened, show Privacy & Security so it can be found by hand.
+      await this.electron.shell.openExternal(MAC_PANES[kind]).catch(() => this.electron.shell.openExternal(MAC_PRIVACY));
+    }
     else if (this.platform === 'win32' && kind === 'microphone') await this.electron.shell.openExternal('ms-settings:privacy-microphone');
   }
 }

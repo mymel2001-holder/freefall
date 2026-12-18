@@ -5,7 +5,7 @@
 | Permission | Why | When asked |
 | --- | --- | --- |
 | Screen Recording | Screenshots in desktop control | First capture |
-| Accessibility | Mouse and keyboard control, detecting password fields | When you press Grant |
+| Device Control and Data Access (**Accessibility** before macOS 27) | Mouse and keyboard control, detecting password fields | When you press Grant |
 | Microphone | Voice input | When Voice Input is first used |
 | Input Monitoring (may be requested) | Noticing instantly that you moved the mouse | First run of the helper |
 

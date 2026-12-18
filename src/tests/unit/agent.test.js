@@ -49,7 +49,7 @@ function setup({ responses = [], settings = {}, state, changed = false } = {}) {
   const cursor = new CursorManager({ adapter, settings: store });
   const executor = new ActionExecutor({
     adapter, cursor, settings: store, screenshots,
-    overlay: { target: (...a) => overlays.push(['target', ...a]), circle: (...a) => overlays.push(['circle', ...a]), clear() {} },
+    overlay: { target: (...a) => overlays.push(['target', ...a]), circle: (...a) => overlays.push(['circle', ...a]), shape: (...a) => overlays.push(['shape', ...a]), clear() {} },
     windows: { ownPids: () => new Set([999]), releaseFocus: async () => {}, prepare: async () => null }
   });
   const requests = [];
@@ -252,4 +252,20 @@ test('text-mode calls are validated like native ones', async () => {
   assert.equal(s.adapter.log.length, 0);
   assert.match(results(s.agent)[0], /Invalid arguments/);
   assert.match(results(s.agent)[1], /Unknown tool/);
+});
+
+test('draw_mark maps points to the desktop and refuses bad geometry', async () => {
+  const mark = (shape, ...points) => turn(toolCall('draw_mark', { display_id: '1', shape, points: points.map(([x, y]) => ({ x, y })) }));
+  const s = setup({ responses: [
+    mark('arrow', [10, 10], [50, 20]), mark('polygon', [1, 1], [2, 2]), mark('rectangle', [1, 1], [2, 2], [3, 3]),
+    mark('line', [1, 1], [5000, 2]), mark('line', [1, 1])
+  ] });
+  s.agent.setDesktopMode(true);
+  await s.agent.submit('mark it');
+  const drawn = s.overlays.filter((o) => o[0] === 'shape');
+  assert.equal(drawn.length, 1);
+  assert.deepEqual(drawn[0][2], [{ x: 20, y: 20 }, { x: 100, y: 40 }]);
+  assert.equal(s.adapter.log.length, 0);
+  const all = results(s.agent).join('\n');
+  for (const pattern of [/at least 3/, /exactly 2/, /outside/, /at least 2 items/]) assert.match(all, pattern);
 });

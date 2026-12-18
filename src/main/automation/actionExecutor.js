@@ -15,7 +15,7 @@ class ActionExecutor {
    * @param {object} deps.cursor CursorManager.
    * @param {object} deps.settings
    * @param {{lastShots: Function, hasTargetChanged: Function}} deps.screenshots
-   * @param {{target: Function, circle: Function, clear: Function}} deps.overlay
+   * @param {{target: Function, circle: Function, shape: Function, clear: Function}} deps.overlay
    * @param {{prepare: Function}} deps.windows Moves our own windows out of the way.
    */
   constructor({ adapter, cursor, settings, screenshots, overlay, windows }) {
@@ -55,6 +55,7 @@ class ActionExecutor {
     try {
       if (signal.aborted) return done('cancelled', 'Cancelled before it ran.');
       if (call.name === 'circle_highlight') return this.#highlight(call.args, done);
+      if (call.name === 'draw_mark') return this.#draw(call.args, done);
 
       const handler = REGISTRY[call.name];
       if (!handler) return done('rejected', 'No handler for this tool.');
@@ -129,6 +130,17 @@ class ActionExecutor {
     const { shot, desktop } = resolvePoint(this.screenshots.lastShots(), args.display_id, args.x, args.y);
     this.overlay.circle(desktop, lengthToDesktop(args.radius, shot), args.label || '', args.duration_ms || this.settings.get().automation.highlightMs);
     return done('success', 'Highlight shown to the user.');
+  }
+
+  #draw(args, done) {
+    const { shape, points, display_id: displayId } = args;
+    const exact = { rectangle: 2, ellipse: 2 }[shape];
+    if (exact && points.length !== exact) return done('rejected', `A ${shape} takes exactly 2 points: opposite corners.`);
+    if (shape === 'polygon' && points.length < 3) return done('rejected', 'A polygon needs at least 3 points.');
+    const shots = this.screenshots.lastShots();
+    const desktop = points.map((p) => resolvePoint(shots, displayId, p.x, p.y).desktop);
+    this.overlay.shape(shape, desktop, args.label || '', args.duration_ms || this.settings.get().automation.highlightMs);
+    return done('success', 'Mark shown to the user.');
   }
 }
 

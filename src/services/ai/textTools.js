@@ -9,7 +9,7 @@ const TRAILING_BLOCK = /(?:```tool_call[ \t]*\r?\n([\s\S]*?)\r?\n?[ \t]*```|<too
 const WHOLE_FENCE = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n?```$/;
 
 function parameterLine([name, schema], required) {
-  const type = schema.enum ? `one of ${JSON.stringify(schema.enum)}` : schema.type === 'array' ? `array of ${JSON.stringify(schema.items.enum ?? schema.items.type)}` : schema.type;
+  const type = schema.enum ? `one of ${JSON.stringify(schema.enum)}` : schema.type === 'array' ? `array of ${schema.items.properties ? `{${Object.keys(schema.items.properties).map((k) => `"${k}": ${schema.items.properties[k].type}`).join(', ')}}` : JSON.stringify(schema.items.enum ?? schema.items.type)}` : schema.type;
   const range = schema.minimum === undefined ? '' : ` ${schema.minimum}-${schema.maximum}`;
   return `    ${name} (${type}${range}, ${required.includes(name) ? 'required' : 'optional'})${schema.description ? `: ${schema.description}` : ''}`;
 }

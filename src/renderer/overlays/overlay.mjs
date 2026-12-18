@@ -25,6 +25,37 @@ function fade(node, after) {
   setTimeout(() => node.remove(), after + 600);
 }
 
+/** Smooth path through every point (Catmull-Rom converted to cubic Béziers). */
+function curve(p) {
+  return p.slice(1).reduce((d, end, i) => {
+    const [before, start, after] = [p[i - 1] ?? p[i], p[i], p[i + 2] ?? end];
+    return `${d} C${start.x + (end.x - before.x) / 6},${start.y + (end.y - before.y) / 6} ${end.x - (after.x - start.x) / 6},${end.y - (after.y - start.y) / 6} ${end.x},${end.y}`;
+  }, `M${p[0].x},${p[0].y}`);
+}
+
+const straight = (p) => `M${p.map((q) => `${q.x},${q.y}`).join(' L')}`;
+
+function drawShape(group, { shape, points }) {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const box = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  if (shape === 'rectangle') el('rect', { class: 'ring', ...box, rx: 4 }, group);
+  else if (shape === 'ellipse') el('ellipse', { class: 'ring', cx: box.x + box.width / 2, cy: box.y + box.height / 2, rx: box.width / 2, ry: box.height / 2 }, group);
+  else {
+    let d = shape === 'curve' ? curve(points) : straight(points);
+    if (shape === 'polygon') d += ' Z';
+    if (shape === 'arrow') {
+      const tip = points.at(-1);
+      const from = points.at(-2);
+      const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
+      const barb = (turn) => ({ x: tip.x - 16 * Math.cos(angle + turn), y: tip.y - 16 * Math.sin(angle + turn) });
+      d += ` ${straight([barb(0.5), tip, barb(-0.5)])}`;
+    }
+    el('path', { class: 'ring', d }, group);
+  }
+  return { x: box.x, y: box.y + box.height };
+}
+
 const clearTargets = () => stage.querySelectorAll('.target').forEach((n) => n.remove());
 
 window.freefall.onEvent((event) => {
@@ -32,6 +63,12 @@ window.freefall.onEvent((event) => {
   if (event.type === 'clear-target') return clearTargets();
   const { x, y } = event.point;
   const group = el('g', { class: `mark ${event.type}` }, stage);
+  if (event.type === 'shape') {
+    const corner = drawShape(group, event);
+    label(group, corner.x - 8, corner.y + 4, event.label);
+    fade(group, event.durationMs);
+    return undefined;
+  }
   if (event.type === 'circle') {
     el('circle', { class: 'ring', cx: x, cy: y, r: event.radius }, group);
     label(group, x - 8, y + event.radius + 4, event.label);

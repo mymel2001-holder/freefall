@@ -147,6 +147,7 @@ class WindowManager {
       ...payload,
       point: local(point),
       to: payload.to ? local(payload.to) : undefined,
+      points: payload.points?.map(local),
       reduceMotion: this.settings.get().appearance.reduceMotion
     });
   }
@@ -155,8 +156,9 @@ class WindowManager {
     return {
       target: (point, to, label) => this.#drawOn(point, { type: 'target', to, label }),
       circle: (point, radius, label, durationMs) => this.#drawOn(point, { type: 'circle', radius, label, durationMs }),
+      shape: (shape, points, label, durationMs) => this.#drawOn(points[0], { type: 'shape', shape, points, label, durationMs }),
       clear: () => {
-        // Circles fade by themselves; only the action cursor is removed.
+        // Circles and shapes fade by themselves; only the action cursor is removed.
         for (const { win } of this.overlays.values()) {
           if (!win.isDestroyed()) win.webContents.send(EVENT_CHANNEL, { type: 'clear-target' });
         }

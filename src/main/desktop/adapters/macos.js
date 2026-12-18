@@ -1,4 +1,5 @@
 'use strict';
+const { accessibilityPaneName } = require('../../permissions/macSettings');
 const fs = require('node:fs');
 const { EventEmitter } = require('node:events');
 const { HelperProcess } = require('./helperProcess');
@@ -20,7 +21,7 @@ class MacAdapter extends EventEmitter {
     if (!fs.existsSync(this.helperPath)) return { ok: false, reason: 'The input helper is not built. Run: npm run build:native' };
     const state = await this.state();
     if (!state.accessibility) {
-      return { ok: false, reason: 'Accessibility permission is missing (System Settings → Privacy & Security → Accessibility).' };
+      return { ok: false, reason: `Input control permission is missing. Enable Freefall in System Settings → Privacy & Security → ${accessibilityPaneName()}.` };
     }
     return { ok: true };
   }

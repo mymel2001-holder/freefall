@@ -20,7 +20,7 @@ const good = { display_id: '1', x: 10, y: 20, target_description: 'OK button', c
 test('every required tool is registered', () => {
   const names = TOOLS.map((t) => t.name);
   for (const name of ['mouse_leftclick', 'mouse_rightclick', 'mouse_middleclick', 'mouse_move', 'mouse_drag_drop',
-    'type_text', 'press_key', 'scroll', 'circle_highlight', 'reply', 'ask_user', 'finish_task']) assert.ok(names.includes(name), name);
+    'type_text', 'press_key', 'scroll', 'circle_highlight', 'draw_mark', 'reply', 'ask_user', 'finish_task']) assert.ok(names.includes(name), name);
 });
 
 test('tool calls are strictly validated', () => {
@@ -151,4 +151,19 @@ test('voice activity detection finds one utterance and ignores a click', async (
   feed(0.001, 20);
   assert.deepEqual(events.map((e) => e.type), ['start', 'end']);
   assert.ok(events[1].samples.length >= 30 * FRAME_SIZE);
+});
+
+test('the macOS input permission is named for the running version', () => {
+  const { accessibilityPaneName } = require('../../main/permissions/macSettings');
+  assert.equal(accessibilityPaneName('26.4'), 'Accessibility');
+  assert.equal(accessibilityPaneName('27.2.1'), 'Device Control and Data Access');
+  assert.match(accessibilityPaneName(''), /Device Control.*Accessibility/);
+});
+
+test('opening a missing settings list falls back to Privacy & Security', async () => {
+  const { PermissionManager } = require('../../main/permissions/permissionManager');
+  const opened = [];
+  const openExternal = async (url) => { opened.push(url); if (opened.length === 1) throw new Error('no such pane'); };
+  await new PermissionManager({ electron: { shell: { openExternal } }, platform: 'darwin' }).openSettings('accessibility');
+  assert.equal(opened[1], 'x-apple.systempreferences:com.apple.preference.security');
 });

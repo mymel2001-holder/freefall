@@ -43,7 +43,7 @@ func cursorPosition() -> CGPoint { CGEvent(source: nil)?.location ?? .zero }
 func requireTrust() throws {
     if !AXIsProcessTrusted() {
         throw HelperError(code: "accessibility_denied",
-                          message: "Accessibility permission is not granted. Enable it in System Settings > Privacy & Security > Accessibility.")
+                          message: "Input control permission is not granted. Enable it in System Settings > Privacy & Security > \(ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? "Device Control and Data Access" : "Accessibility").")
     }
 }
 
