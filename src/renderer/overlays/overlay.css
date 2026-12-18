@@ -1,0 +1,14 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; pointer-events: none; font: 12px -apple-system, "Segoe UI", sans-serif; }
+#stage { width: 100vw; height: 100vh; }
+.ring { fill: none; stroke: #5b7cfa; stroke-width: 3; filter: drop-shadow(0 0 4px rgba(0,0,0,.45)); }
+.mark { animation: appear .25s ease-out both; transition: opacity .5s; }
+.mark.out { opacity: 0; }
+.target .ring { animation: breathe 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pointer { fill: #5b7cfa; stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 1px 3px rgba(0,0,0,.4)); }
+.path { stroke: #5b7cfa; stroke-width: 3; stroke-dasharray: 8 6; fill: none; animation: march .6s linear infinite; }
+.label-bg { fill: rgba(20,22,30,.88); }
+.label { fill: #fff; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(1.18); } }
+@keyframes march { to { stroke-dashoffset: -14; } }
+.still, .still * { animation: none !important; }

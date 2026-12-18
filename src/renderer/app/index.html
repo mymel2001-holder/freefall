@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Freefall</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="../styles/theme.css">
+  <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-5 0-9 3.6-9 8h18c0-4.4-4-8-9-8Z"/><path class="lines" d="M4 11l8 10 8-10M9 11l3 10 3-10"/></svg>
+      <div>
+        <h1>Freefall</h1>
+        <p class="connection" role="status"><span id="connection-dot" class="dot"></span><span id="connection-text">Not connected</span></p>
+      </div>
+    </div>
+    <nav>
+      <button class="icon" id="clear-button" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon" id="activity-button" title="Activity" aria-label="Activity" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
+      <button class="icon" id="settings-button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+      <button class="icon" id="collapse-button" title="Collapse" aria-label="Collapse" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="toolbar">
+    <div class="segmented" role="radiogroup" aria-label="Input mode">
+      <button id="mode-text" role="radio">Text</button>
+      <button id="mode-voice" role="radio">Voice</button>
+    </div>
+    <button id="desktop-button" class="pill" aria-pressed="false">Start desktop control</button>
+  </div>
+
+  <div id="control-banner" class="banner" hidden role="status"><span class="pulse"></span><span id="control-text"></span></div>
+
+  <main id="chat-view">
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <section id="activity-panel" class="activity" hidden aria-label="Activity history">
+      <div class="activity-head"><h2>Activity</h2><button id="activity-clear" class="text">Clear</button></div>
+      <ol id="activity-list"></ol>
+    </section>
+    <div id="confirm-card" class="confirm" hidden role="alertdialog" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Allow this action?</h3>
+      <p id="confirm-text"></p>
+      <div class="row"><button id="confirm-deny">Don't allow</button><button id="confirm-allow" class="primary">Allow once</button></div>
+    </div>
+    <div id="run-bar" class="runbar" hidden>
+      <span class="spinner"></span><span id="run-text" role="status"></span>
+      <button id="pause-button">Pause</button>
+      <button id="stop-button" class="danger">Stop</button>
+    </div>
+    <footer class="composer">
+      <div id="voice-status" class="voice-status" hidden><span class="meter"><span id="meter-fill"></span></span><span id="voice-text"></span></div>
+      <div class="input-row">
+        <button id="mic-button" class="round" hidden aria-label="Toggle microphone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <textarea id="draft" rows="1" placeholder="Message Freefall" aria-label="Message"></textarea>
+        <button id="send-button" class="round primary" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+    </footer>
+  </main>
+
+  <main id="settings-view" hidden>
+    <div class="settings-head"><button id="settings-back" class="text">‹ Back</button><h2>Settings</h2></div>
+    <div id="settings-body" class="settings-body"></div>
+  </main>
+
+  <dialog id="consent-dialog" aria-labelledby="consent-title">
+    <h3 id="consent-title">Allow desktop control?</h3>
+    <p>While desktop control is on, Freefall can:</p>
+    <ul>
+      <li>take screenshots and send changed ones to your configured AI endpoint</li>
+      <li>move the mouse, click, drag, scroll and type</li>
+    </ul>
+    <p>It asks before actions that look consequential, but that check is not perfect — watch what it does. Move your mouse or press <kbd id="consent-shortcut"></kbd> to stop it.</p>
+    <div class="row"><button id="consent-cancel">Not now</button><button id="consent-accept" class="primary">Allow</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="main.mjs"></script>
+</body>
+</html>

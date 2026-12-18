@@ -1,0 +1,8 @@
+html, body { margin: 0; background: transparent; overflow: hidden; font: 12px var(--font); color: var(--text); user-select: none; }
+.bar { margin: 4px; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; -webkit-app-region: drag; box-sizing: border-box; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.agent { background: var(--accent); }
+.dot.captured { background: var(--warn); }
+#status { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button { -webkit-app-region: no-drag; font: inherit; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 14px; padding: 4px 12px; }
+#stop { background: var(--danger); border-color: var(--danger); color: #fff; }

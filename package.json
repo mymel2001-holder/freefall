@@ -1,0 +1,78 @@
+{
+  "name": "freefall",
+  "productName": "Freefall",
+  "version": "0.1.0",
+  "description": "A conversational, screen-aware desktop AI agent with local Whisper speech recognition.",
+  "main": "src/main/index.js",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "npm run build:native && electron .",
+    "build:native": "node scripts/build-native.js",
+    "icon": "electron scripts/make-icon.js",
+    "test": "node --test \"src/tests/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"src/tests/e2e/*.test.js\"",
+    "pack": "npm run build:native && electron-builder --dir",
+    "dist": "npm run build:native && electron-builder"
+  },
+  "build": {
+    "appId": "app.freefall.desktop",
+    "productName": "Freefall",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "!src/tests/**",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native/bin",
+        "to": "native",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "native/windows",
+        "to": "native"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": true,
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Freefall records your voice only while Voice Input is on, and transcribes it locally with Whisper.",
+        "NSScreenCaptureUsageDescription": "Freefall takes screenshots in desktop-control mode so the AI can see what you are asking about."
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
